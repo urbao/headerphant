@@ -180,51 +180,6 @@ These sections include worked examples. Have a crack at the exercise first!
 | `linkedlist.h` | [20.3 Self-Referential Structs](https://beej.us/guide/bgc/html/split/structs-ii-more-fun-with-structs.html#self-referential-structs) |
 | `filez.h` | [12.5.1 Reading in Lines of Arbitrary Length](https://beej.us/guide/bgc/html/split/manual-memory-allocation.html#reading-in-lines-of-arbitrary-length) |
 
-## FAQ
-Q: Will you release the reference implementation?
-
-A: We will complete them on video progressively throughout 2027, with every step of the way explained. I will NOT release the resulting files; if you can't do it yourself, watch the explanation so you are not copy-pasting :)
-
-Q: Can I use AI?
-
-A: After you pass all the unit tests, I actually encourage you to put your solution into AI and ask it to check for any bugs or edge cases, and how to optimise it! You will learn a lot from the bugs/optimisations it finds. During the building process, if you're using it to **support** your learning (e.g. "where do I even start" or "I don't fully understand xyz") it's OK but to be blunt, AI could easily one-shot all these headers. You know how they say if you cheat, you only cheat yourself? There's no leaderboard, I'm not releasing a reference design, you're not being graded on it, if you put it on a resume you'll be laughed at because everybody's got one. Like there's seriously no reason to cheat, the only reason to do this is to learn. So uh, yeah try and minimise your AI use for code-gen purposes.
-
-Q: Do I need to finish *all* the headers before I start another project?
-
-A: Absolutely not! The idea of this is as a *utility library*. Meaning, it should be developed according to your needs. In a vacuum it is useless, its utility comes from having a project that needs it. So if you have an idea for a project that would use say, a `hashmap`, then by all means just do the `hashmap`, who cares about `vector`? If you have no idea about a project that's fine also, implementing the headers to completion is a great learning exercise and once they are built you will naturally find uses for them later on.
-
-Q: Can I Google 'how to make a hash map in C' or similar?
-
-A: Actually, yes. Because your solution has to conform to the API I have specified, you won't be able to copy-paste directly. So at minimum you'll have to adapt the online solutions, and in the process hopefully learn something.
-
-Q: Do some headers depend on others?
-
-A: Yes - some explicitly, some implicitly. You might find that some headers help quite a bit with the more complicated ones, but using them isn't required. Other APIs directly use previous headers, e.g. `csv.h` uses `filez.h`.
-
-Q: I'm a beginner and feel like `X` is not explained as well as it should be, or there are other parts of this project which could use better hints / documentation.
-
-A: Feel free to open an issue here on GitHub and I will take a look! Keep in mind, **GITHUB ISSUES ARE NOT A SUPPORT FORUM**. Do not ask for help there, it is only for suggestions for improving the project.
-
-Q: How do I know when I'm finished?
-
-A: Technically, when you pass all the unit tests with no Valgrind errors. You can ask AI to find issues in your implementation, and it will generate an infinite amount of them; try to fix the high-priority safety-critical ones like out-of-bounds accesses, off-by-one errors, edge cases, etc. but don't worry so much about weird scenarios that would pretty much never happen. At a certain point in C we have to trust the caller not to be a moron.
-
-Q: I have a suggestion to extend an existing API, extend the unit tests or implement a completely new header. How can I reach you?
-
-A: For unit tests, you can extend/change the code and submit a PR as you would to any normal repository. For headers, feel free to submit a PR to this repository modifying/adding the header skeleton and I will take a look **(SKELETON ONLY. DO NOT SUBMIT SOLUTIONS TO THIS REPO OR YOU WILL BE BANNED)**. Thanks!
-
-Q: Can I change the API if I don't like how something is done?
-
-A: Absolutely! Once you build it, it's your library after all. Just expect to change / remove some of the unit tests, as they may not apply any more. It is on you to verify the correctness of your design if you go off-piste :)
-
-Q: Do the unit tests and Valgrind passing mean my implementation is free of bugs and ready for production?
-
-A: **Absolutely NOT**. This project is aimed at beginners; it is incredibly likely you will make mistakes that are not caught by Valgrind / unit tests. I take no responsibility for and make no judgement about the correctness of your code based on the unit tests or Valgrind result. This is all part of the process of learning C, you will have your fair share of SEGFAULTs :)
-
-Q: Can you review my code?
-
-A: Reviewing implementations might be a fun idea for a livestream or video series, so for the moment no, but in future maybe!
-
 ## Unit tests
 
 Install Make, a C compiler and Valgrind. Run `./test.sh arena` to build and
@@ -249,83 +204,83 @@ Each percentage uses the other language's [median time per operation](perfo/READ
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `append`         |   -1.1% |  -29.5% |       - |
-| `append-growing` |  -22.6% |  -82.6% |       - |
-| `get`            |   +4.5% |   -4.0% |  -98.7% |
-| `set`            |   +1.9% |   -6.7% |  -96.9% |
-| `pop`            |  +93.2% |  +70.3% |       - |
+| `append`         |       % |       % |       - |
+| `append-growing` |       % |       % |       - |
+| `get`            |       % |       % |       % |
+| `set`            |       % |       % |       % |
+| `pop`            |       % |       % |       - |
 
 ### `hashmap.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `insert`         |   +9.9% |  +48.1% |       - |
-| `insert-growing` |   -6.8% |  -37.0% |       - |
-| `get-hit`        |  +11.0% |  +49.1% |  -65.5% |
-| `get-miss`       |  +47.3% | +173.4% |  -54.0% |
-| `delete`         |   -6.2% |  +49.6% |   -9.8% |
+| `insert`         |       % |       % |       - |
+| `insert-growing` |       % |       % |       - |
+| `get-hit`        |       % |       % |       % |
+| `get-miss`       |       % |       % |       % |
+| `delete`         |       % |       % |       % |
 
 ### `stringz.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `compare`        |   +1.0% |  -25.0% |  -96.1% |
-| `concat`         |  -11.9% |  -44.9% |  -76.0% |
-| `find-byte`      |  +12.5% |  -23.7% |  -95.7% |
-| `find-substring` |   +8.3% |   -2.0% |  -91.0% |
-| `cspn`           |  -64.1% |  -37.8% |  -96.9% |
-| `split`          |  +62.7% |  +27.3% |  -42.5% |
-| `join`           |  -18.4% |  -46.0% |  -68.6% |
+| `compare`        |       % |       % |       % |
+| `concat`         |       % |       % |       % |
+| `find-byte`      |       % |       % |       % |
+| `find-substring` |       % |       % |       % |
+| `cspn`           |       % |       % |       % |
+| `split`          |       % |       % |       % |
+| `join`           |       % |       % |       % |
 
 ### `fifo.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `push`           |       - |  +30.9% |       - |
-| `push-growing`   |       - |  -70.9% |       - |
-| `pop`            |  +12.4% |  -83.8% |  -97.6% |
+| `push`           |       - |       % |       - |
+| `push-growing`   |       - |       % |       - |
+| `pop`            |       % |       % |       % |
 
 ### `linkedlist.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `insert`         |  -56.6% |       - |       - |
-| `search`         |   +2.0% |  -10.3% |       - |
-| `remove`         |  -54.8% |  -14.3% |       - |
+| `insert`         |       % |       - |       - |
+| `search`         |       % |       % |       - |
+| `remove`         |       % |       % |       - |
 
 ### `arena.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `allocate`       |  -79.5% |       - |       - |
-| `reset`          |  -28.7% |       - |       - |
+| `allocate`       |  -68.8% |       - |       - |
+| `reset`          |  -21.1% |       - |       - |
 
 ### `pool.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `release`        |  -59.7% |  -70.7% |       - |
-| `reuse`          |  -61.5% |  -73.1% |       - |
+| `release`        |       % |       % |       - |
+| `reuse`          |       % |       % |       - |
 
 ### `filez.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `read-line`      |  -15.4% |  -34.5% |  -47.5% |
-| `read-all`       |   -4.2% |  -58.3% |  +46.5% |
-| `write`          |  -19.5% |  +10.0% |  -76.8% |
+| `read-line`      |       % |       % |       % |
+| `read-all`       |       % |       % |       % |
+| `write`          |       % |       % |       % |
 
 ### `csv.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `parse`          |       - |  -33.1% |  -64.8% |
-| `serialize`      |       - |  -18.7% |  -68.2% |
+| `parse`          |       - |       % |       % |
+| `serialize`      |       - |       % |       % |
 
 ### `socket.h`
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `connect`        |       - |  -35.2% |   -0.1% |
-| `latency`        |       - |  -29.3% |  -30.5% |
-| `throughput`     |       - |  -25.1% |  -29.1% |
+| `connect`        |       - |       % |       % |
+| `latency`        |       - |       % |       % |
+| `throughput`     |       - |       % |       % |
