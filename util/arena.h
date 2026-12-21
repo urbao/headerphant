@@ -1,6 +1,6 @@
 /**
  * @file arena.h
- * @author you
+ * @author yzchen
  * @brief Arena allocator exercise.
  *
  * An 'arena' is a fancy pants term for a bunch of memory
@@ -27,6 +27,7 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdlib.h>
 #include <stdbool.h>
 
 typedef enum {
@@ -40,39 +41,84 @@ typedef enum {
  * - `arena_err_e err`: Status of the last call, including `ARENA_ERR_OK`.
  * - `size_t n`: Capacity in bytes.
  * - `size_t len`: Bytes allocated since initialization or reset.
+ * - `unsigned char *curr`: current pointer of backing backer
+ * - `unsigned char *backer`: Backing storage pointer
  */
-typedef struct arena_s arena_t;
+typedef struct arena_s{
+    arena_err_e err;
+    size_t n;
+    size_t len;
+    unsigned char *curr;
+    unsigned char *backer;
+}arena_t;
 
 /**
- * @brief Initialize an empty arena in caller-provided storage.
+ * @brief Initialize an empty arena in caller-provided backer.
  * @param[out] are Arena to initialize.
  * @param[in] n Capacity in bytes.
- * @post err is ARENA_ERR_ALLOC if backing storage cannot be allocated.
+ * @post err is ARENA_ERR_ALLOC if backing backer cannot be allocated.
  */
-static inline void arena_pinit(arena_t *const are, const size_t n);
+static inline void arena_pinit(arena_t *const are, const size_t n){
+    are->n = n;
+    are->len = 0;
+    are->backer = (unsigned char*)malloc(are->n*sizeof(unsigned char));
+    if(are->backer == NULL){
+        are->err = ARENA_ERR_ALLOC;
+        return;
+    }
+    are->curr = are->backer;
+    are->err = ARENA_ERR_OK;
+    return;
+}
 
 /**
  * @brief Initialize an empty arena.
  * @param[in] n Capacity in bytes.
  * @return Arena to release with arena_destroy(are, true), or NULL if the arena object cannot be allocated.
- * @post On backing storage allocation failure, the returned arena has err set to ARENA_ERR_ALLOC.
+ * @post On backing backer allocation failure, the returned arena has err set to ARENA_ERR_ALLOC.
  */
-static inline arena_t *arena_init(const size_t n);
+static inline arena_t *arena_init(const size_t n){
+    arena_t *are = (arena_t*)malloc(sizeof(arena_t));
+    if(are == NULL){
+        return NULL;
+    }
+    arena_pinit(are, n);
+    are->curr = are->backer;
+    are->err = ARENA_ERR_OK;
+    return are;
+}
 
 /**
- * @brief Discard allocations while retaining arena storage.
+ * @brief Discard allocations while retaining arena backer.
  * @param[in,out] are Initialized arena.
  * @post Clear len and restore ARENA_ERR_OK. The next allocation reuses the start
- * of the same storage with the full capacity available.
+ * of the same backer with the full capacity available.
  */
-static inline void arena_reset(arena_t *const are);
+static inline void arena_reset(arena_t *const are){
+    are->len = 0;
+    are->curr = are->backer;
+    are->err = ARENA_ERR_OK;
+    return;
+}
 
 /**
- * @brief Free the arena's backing storage.
+ * @brief Free the arena's backing backer.
  * @param[in,out] are Initialized arena or NULL.
  * @param[in] free_self Free the arena object if true or reset it if false.
  */
-static inline void arena_destroy(arena_t *const are, const bool free_self);
+static inline void arena_destroy(arena_t *const are, const bool free_self){
+    // preventing passing NULL pointer for free()
+    if(are == NULL){
+        return;
+    }
+    free(are->backer);
+    are->n = 0;
+    are->len = 0;
+    if(free_self){
+        free(are);
+    }
+    return;
+}
 
 /**
  * @brief Reserve len bytes until reset or destruction.
@@ -83,4 +129,19 @@ static inline void arena_destroy(arena_t *const are, const bool free_self);
  * @post Even for a request of SIZE_MAX bytes, failure sets ARENA_ERR_ALLOC without
  * changing len, capacity or previous allocations.
  */
-static inline void *arena_alloc(arena_t *const are, const size_t len);
+static inline void *arena_alloc(arena_t *const are, const size_t len){
+    // check if the request fit for size len
+    // reminder: try not to use addition if it's not necessary, otherwise, the
+    // unsigned int overflow might occur at size_t arithmetic operations
+    // e.g., are->len+len > are->n is logically equivalent to the len >
+    // are->n-are->len, but the previous one will face the overflow risk.
+    if(len > are->n - are->len){
+        are->err = ARENA_ERR_ALLOC;
+        return NULL;
+    }
+    void *ret = are->curr; // capture curr position for returning
+    are->len += len; // update len var 
+    are->curr += len; // update curr pointer by moving along `len` memory
+    are->err = ARENA_ERR_OK;
+    return ret;
+}
