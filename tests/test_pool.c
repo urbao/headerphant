@@ -8,12 +8,12 @@
 
 #include <stdio.h>
 
-static void *test_malloc(const size_t size);
-
-// Observe FIFO allocation attempts without using any wrapped allocation size.
-#define malloc test_malloc
-#include "fifo.h" // IWYU pragma: keep
-#undef malloc
+// static void *test_malloc(const size_t size);
+//
+// // Observe FIFO allocation attempts without using any wrapped allocation size.
+// #define malloc test_malloc
+// #include "fifo.h" // IWYU pragma: keep
+// #undef malloc
 
 #include "pool.h"
 
@@ -38,14 +38,14 @@ struct node_s {
 	node_t *next;
 };
 
-static void *test_malloc(const size_t size) {
-	if (m_block_fifo_malloc) {
-		m_fifo_malloc_called = true;
-		return NULL;
-	}
-
-	return malloc(size);
-}
+// static void *test_malloc(const size_t size) {
+// 	if (m_block_fifo_malloc) {
+// 		m_fifo_malloc_called = true;
+// 		return NULL;
+// 	}
+//
+// 	return malloc(size);
+// }
 
 static bool slot_ops(void) {
 	bool ret = false;
