@@ -259,8 +259,8 @@ Each percentage uses the other language's [median time per operation](perfo/READ
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `release`        |       % |       % |       - |
-| `reuse`          |       % |       % |       - |
+| `release`        |  -62.1% |  -79.8% |       - |
+| `reuse`          |  -90.1% |  -95.3% |       - |
 
 ### `filez.h`
 
