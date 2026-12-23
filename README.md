@@ -1,4 +1,4 @@
-# headerphant
+#headerphant
 
 how do you eat an elephant? one byte at a time!
 
@@ -236,9 +236,9 @@ Each percentage uses the other language's [median time per operation](perfo/READ
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `push`           |       - |       % |       - |
-| `push-growing`   |       - |       % |       - |
-| `pop`            |       % |       % |       % |
+| `push`           |       - |  +10.1% |       - |
+| `push-growing`   |       - |  -40.7% |       - |
+| `pop`            |  +24.4% |  -61.4% |  -95.4% |
 
 ### `linkedlist.h`
 
