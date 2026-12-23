@@ -19,8 +19,6 @@ func bench_append(count, capacity int) (time.Duration, uint64, bool) {
 		values[i] = uint64(i + 1)
 	}
 
-	clear((*vec)[:capacity])
-
 	// # APPEND WITH OR WITHOUT CAPACITY GROWTH #
 
 	start = bench.Start()

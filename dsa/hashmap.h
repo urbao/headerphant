@@ -60,6 +60,7 @@ static inline uint32_t hash_key(const void *const buff, const size_t size) {
  * @req
  * - `hashmap_err_e err`: Status of the last call, including `HASHMAP_ERR_OK`.
  * - `size_t n`: Slot count before applying the load limit.
+ * - `size_t len`: Number of live entries.
  */
 typedef struct hashmap_s hashmap_t;
 

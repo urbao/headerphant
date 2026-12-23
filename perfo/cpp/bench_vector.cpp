@@ -7,14 +7,13 @@
 static bool bench_append(const size_t count, const size_t capacity,
 	uint64_t *const elapsed, uint64_t *const checksum) {
 	std::vector<uint64_t> values(count);
-	const auto vec = std::make_unique<std::vector<uint64_t>>(capacity);
+	const auto vec = std::make_unique<std::vector<uint64_t>>();
+
+	vec->reserve(capacity);
 
 	for (size_t i = 0U; i < count; i++) {
 		values[i] = static_cast<uint64_t>(i) + 1U;
 	}
-
-	bench_zero(vec->data(), capacity * sizeof(uint64_t));
-	vec->clear();
 
 	// # APPEND WITH OR WITHOUT CAPACITY GROWTH #
 

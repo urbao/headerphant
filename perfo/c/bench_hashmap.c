@@ -5,14 +5,47 @@
 
 #include "bench.h"
 #include "hashmap.h"
-#include "stringz.h"
 
-static bool bench_insert(hashmap_t *const map, const string_t *const keys, uint64_t *const values,
+typedef struct {
+	char *bytes;
+	size_t len;
+} bench_key_t;
+
+static bool make_key(bench_key_t *const key, const size_t index, const char *const domain) {
+	enum { BENCH_KEY_BYTES = sizeof("user-18446744073709551615@example.com") };
+	int len;
+
+	key->bytes = (char *)malloc(BENCH_KEY_BYTES);
+	if (key->bytes == NULL) {
+		return false;
+	}
+
+	len = snprintf(key->bytes, BENCH_KEY_BYTES, "user-%zu@%s", index, domain);
+	if (len < 0 || len >= BENCH_KEY_BYTES) {
+		return false;
+	}
+
+	key->len = (size_t)len;
+	return true;
+}
+
+static void free_keys(bench_key_t *const keys, const size_t count) {
+	if (keys == NULL) {
+		return;
+	}
+
+	for (size_t i = 0U; i < count; i++) {
+		free(keys[i].bytes);
+	}
+	free(keys);
+}
+
+static bool bench_insert(hashmap_t *const map, const bench_key_t *const keys, uint64_t *const values,
 	const size_t count, uint64_t *const elapsed) {
 	const uint64_t start = bench_start();
 
 	for (size_t i = 0U; i < count; i++) {
-		hashmap_insert(map, keys[i].backer, keys[i].len, &values[i], sizeof(*values));
+		hashmap_insert(map, keys[i].bytes, keys[i].len, &values[i], sizeof(*values));
 		if (map->err != HASHMAP_ERR_OK) {
 			return false;
 		}
@@ -22,14 +55,14 @@ static bool bench_insert(hashmap_t *const map, const string_t *const keys, uint6
 	return true;
 }
 
-static bool bench_get(hashmap_t *const map, const string_t *const queries, uint64_t *const output,
+static bool bench_get(hashmap_t *const map, const bench_key_t *const queries, uint64_t *const output,
 	const size_t count, uint64_t *const elapsed) {
 	const hashitem_t *item;
 
 	const uint64_t start = bench_start();
 
 	for (size_t i = 0U; i < count; i++) {
-		item = hashmap_get(map, queries[i].backer, queries[i].len);
+		item = hashmap_get(map, queries[i].bytes, queries[i].len);
 		if (map->err != HASHMAP_ERR_OK && map->err != HASHMAP_ERR_NOTFOUND) {
 			return false;
 		}
@@ -43,12 +76,12 @@ static bool bench_get(hashmap_t *const map, const string_t *const queries, uint6
 	return true;
 }
 
-static bool bench_delete(hashmap_t *const map, const string_t *const queries,
+static bool bench_delete(hashmap_t *const map, const bench_key_t *const queries,
 	const size_t count, uint64_t *const elapsed) {
 	const uint64_t start = bench_start();
 
 	for (size_t i = 0U; i < count; i++) {
-		hashmap_delete(map, queries[i].backer, queries[i].len);
+		hashmap_delete(map, queries[i].bytes, queries[i].len);
 		if (map->err != HASHMAP_ERR_OK) {
 			return false;
 		}
@@ -69,13 +102,12 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 	const char *const domain = miss
 		? "example.net"
 		: "example.com";
-	char buff[sizeof("user-18446744073709551615@example.com")];
 
-	string_t *const keys = (string_t *)calloc(count, sizeof(*keys));
+	bench_key_t *const keys = (bench_key_t *)calloc(count, sizeof(*keys));
 	uint64_t *const values = (uint64_t *)calloc(count, sizeof(*values));
-	string_t *const queries = insert
+	bench_key_t *const queries = insert
 		? NULL
-		: (string_t *)calloc(count, sizeof(*queries));
+		: (bench_key_t *)calloc(count, sizeof(*queries));
 	uint64_t *const output = get
 		? (uint64_t *)malloc(count * sizeof(*output))
 		: NULL;
@@ -101,9 +133,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 	// # PERMUTED QUERIES WITH MATCHING KEY LENGTHS #
 
 	for (size_t i = 0U; i < count; i++) {
-		snprintf(buff, sizeof(buff), "user-%zu@example.com", i);
-		string_pinit(&keys[i], buff);
-		if (keys[i].err != STRING_ERR_OK) {
+		if (!make_key(&keys[i], i, "example.com")) {
 			goto MAP_BENCH_TEARDOWN;
 		}
 
@@ -114,9 +144,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 		}
 
 		index = (index * BENCH_INDEX_MULTIPLIER + BENCH_INDEX_INCREMENT) & (count - 1U);
-		snprintf(buff, sizeof(buff), "user-%zu@%s", index, domain);
-		string_pinit(&queries[i], buff);
-		if (queries[i].err != STRING_ERR_OK) {
+		if (!make_key(&queries[i], index, domain)) {
 			goto MAP_BENCH_TEARDOWN;
 		}
 	}
@@ -125,7 +153,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 
 	if (!insert) {
 		for (size_t i = 0U; i < count; i++) {
-			hashmap_insert(map, keys[i].backer, keys[i].len, &values[i], sizeof(*values));
+			hashmap_insert(map, keys[i].bytes, keys[i].len, &values[i], sizeof(*values));
 			if (map->err != HASHMAP_ERR_OK) {
 				goto MAP_BENCH_TEARDOWN;
 			}
@@ -135,17 +163,15 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 	// # INSERT, LOOKUP OR DELETION WITH WARM STORAGE #
 
 	if (insert) {
-		hashmap_insert(map, keys[0].backer, keys[0].len, &values[0], sizeof(*values));
+		hashmap_insert(map, keys[0].bytes, keys[0].len, &values[0], sizeof(*values));
 		if (map->err != HASHMAP_ERR_OK) {
 			goto MAP_BENCH_TEARDOWN;
 		}
 
-		hashmap_delete(map, keys[0].backer, keys[0].len);
+		hashmap_delete(map, keys[0].bytes, keys[0].len);
 		if (map->err != HASHMAP_ERR_OK) {
 			goto MAP_BENCH_TEARDOWN;
 		}
-
-		bench_zero(map->backer, map->n * sizeof(*map->backer));
 
 		if (!bench_insert(map, keys, values, count, elapsed)) {
 			goto MAP_BENCH_TEARDOWN;
@@ -183,7 +209,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 			continue;
 		}
 
-		item = hashmap_get(map, keys[i].backer, keys[i].len);
+		item = hashmap_get(map, keys[i].bytes, keys[i].len);
 		if (insert) {
 			if (item == NULL || *(const uint64_t *)item->data != values[i]) {
 				goto MAP_BENCH_TEARDOWN;
@@ -202,8 +228,8 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 MAP_BENCH_TEARDOWN:
 	hashmap_destroy(map, true);
 	free(output);
-	string_fields_destroy(queries, count, true);
+	free_keys(queries, count);
 	free(values);
-	string_fields_destroy(keys, count, true);
+	free_keys(keys, count);
 	return ret;
 }

@@ -82,6 +82,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 
 	arena_t **const arenas = (arena_t **)calloc(n, sizeof(*arenas));
 	uint64_t **const slots = (uint64_t **)calloc(count, sizeof(*slots));
+	void *storage;
 
 	if ((!reset && strcmp(op, "allocate") != 0) || capacity != (reset
 		? 1U
@@ -103,7 +104,13 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 			goto ARENA_BENCH_TEARDOWN;
 		}
 
-		bench_zero(arenas[i]->backer, capacity * sizeof(**slots));
+		storage = arena_alloc(arenas[i], capacity * sizeof(**slots));
+		if (storage == NULL || arenas[i]->err != ARENA_ERR_OK) {
+			goto ARENA_BENCH_TEARDOWN;
+		}
+
+		bench_zero(storage, capacity * sizeof(**slots));
+		arena_reset(arenas[i]);
 	}
 
 	if (reset) {

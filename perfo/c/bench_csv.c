@@ -12,6 +12,7 @@ typedef struct {
 } row_t;
 
 static bool bench_parse(csv_t *const csv, row_t *const rows, const size_t count, uint64_t *const elapsed) {
+	row_t extra = {0};
 	const uint64_t start = bench_start();
 
 	for (size_t i = 0U; i < count; i++) {
@@ -22,7 +23,14 @@ static bool bench_parse(csv_t *const csv, row_t *const rows, const size_t count,
 	}
 
 	*elapsed += bench_elapsed(start);
-	return true;
+
+	extra.fields = csv_read_row(csv, &extra.len);
+	if (extra.fields != NULL) {
+		string_fields_destroy(extra.fields, extra.len, true);
+		return false;
+	}
+
+	return csv->err == CSV_ERR_OK && extra.len == 0U;
 }
 
 static bool bench_serialize(csv_t *const csv, const string_t *const fields, const size_t count,
@@ -80,7 +88,8 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 	static const char *const names[] = {"alpha", "beta", "gamma", "delta"};
 	enum { BENCH_FIELDS = sizeof(names) / sizeof(*names) };
 
-	string_t *path, *delim;
+	string_t args[2] = {0};
+	string_t *const path = &args[0], *const delim = &args[1];
 	csv_t *csv = NULL;
 
 	row_t *rows = NULL;
@@ -90,9 +99,9 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 		return false;
 	}
 
-	path = string_init(name);
-	delim = string_init(",");
-	if (path == NULL || delim == NULL || path->err != STRING_ERR_OK || delim->err != STRING_ERR_OK) {
+	string_pinit(path, name);
+	string_pinit(delim, ",");
+	if (path->err != STRING_ERR_OK || delim->err != STRING_ERR_OK) {
 		goto CSV_BENCH_TEARDOWN;
 	}
 
@@ -129,7 +138,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 	// # PARSE PRELOADED ROWS OR FLUSH EACH WRITTEN ROW #
 
 	if (parse) {
-		if (csv->csv_file.len != count || !bench_parse(csv, rows, count, elapsed)) {
+		if (!bench_parse(csv, rows, count, elapsed)) {
 			goto CSV_BENCH_TEARDOWN;
 		}
 	} else if (!bench_serialize(csv, fields, count, BENCH_FIELDS, elapsed)) {
@@ -149,8 +158,7 @@ CSV_BENCH_TEARDOWN:
 		csv_destroy(csv, true);
 	}
 
-	string_destroy(delim, true);
-	string_destroy(path, true);
+	string_fields_destroy(args, sizeof(args) / sizeof(*args), false);
 
 	if (rows != NULL) {
 		for (size_t i = 0U; i < count; i++) {

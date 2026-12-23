@@ -131,6 +131,8 @@ static bool collision_ops(void) {
 		goto HASHMAP_COLLISION_TEARDOWN;
 	}
 
+	assert(map->len == 0U);
+
 	for (size_t i = 0U; i < initial; i++) {
 		hashmap_insert(map, keys[i], key_s, &i, sizeof(i));
 		if (map->err != HASHMAP_ERR_OK) {
@@ -138,6 +140,7 @@ static bool collision_ops(void) {
 		}
 	}
 	assert(map->n == capacity);
+	assert(map->len == initial);
 
 	// # REPLACE A VALUE AT THE LOAD LIMIT #
 
@@ -146,6 +149,7 @@ static bool collision_ops(void) {
 		goto HASHMAP_COLLISION_TEARDOWN;
 	}
 	assert(map->n == capacity);
+	assert(map->len == initial);
 	item = hashmap_get(map, keys[0], key_s);
 	assert(item != NULL && *(const size_t *)item->data == replacement);
 
@@ -158,6 +162,7 @@ static bool collision_ops(void) {
 
 	hashmap_delete(map, keys[0], key_s);
 	assert(map->err == HASHMAP_ERR_OK);
+	assert(map->len == initial - 1U);
 
 	item = hashmap_get(map, keys[1], key_s);
 	assert(item != NULL && *(const size_t *)item->data == 1U);
@@ -171,6 +176,8 @@ static bool collision_ops(void) {
 		}
 		assert(map->n == (i == initial ? capacity : capacity * 2U));
 	}
+
+	assert(map->len == count - 1U);
 
 	// # DELETED AND SURVIVING KEYS AFTER GROWTH #
 

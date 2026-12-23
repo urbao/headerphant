@@ -10,6 +10,7 @@
 
 #include <sys/stat.h>
 
+#include "stringz.h"
 #include "filez.h"
 
 static filez_t *temp_file(void) {

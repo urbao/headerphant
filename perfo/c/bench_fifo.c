@@ -62,6 +62,7 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 	bool ret = false, ok;
 
 	const bool pop = strcmp(op, "pop") == 0;
+	const size_t warm = count < capacity ? count : capacity;
 
 	uint64_t *const values = (uint64_t *)calloc(count, sizeof(*values));
 	uint64_t *const out = (uint64_t *)calloc(count, sizeof(*out));
@@ -80,8 +81,21 @@ bool bench_run(const char *const op, const size_t count, const size_t capacity,
 		values[i] = (uint64_t)i + 1U;
 	}
 
+	// Touch the reserved slots without growing the queue.
+	if (!pop) {
+		for (size_t i = 0U; i < warm; i++) {
+			fifo_push(q, &out[i]);
+			if (q->err != FIFO_ERR_OK) {
+				goto FIFO_BENCH_TEARDOWN;
+			}
+		}
+
+		if (!drain(q, out, warm) || q->len != 0U || q->n != capacity) {
+			goto FIFO_BENCH_TEARDOWN;
+		}
+	}
+
 	bench_zero(out, count * sizeof(*out));
-	bench_zero(q->backer, capacity * sizeof(*values));
 
 	// # PUSH OR POP WITH THE OPPOSITE OPERATION OUTSIDE TIMING #
 

@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#include "stringz.h"
+#include "filez.h"
 #include "csv.h"
 
 enum { CSV_TEST_FIELDS = 4U };

@@ -10,6 +10,7 @@ static bool bench_append(const size_t count, const size_t capacity,
 
 	uint64_t *const values = (uint64_t *)malloc(count * sizeof(uint64_t));
 	vector_t *const vec = vector_init(sizeof(uint64_t), capacity);
+	const uint64_t *value;
 
 	uint64_t start;
 
@@ -20,8 +21,6 @@ static bool bench_append(const size_t count, const size_t capacity,
 	for (size_t i = 0U; i < count; i++) {
 		values[i] = (uint64_t)i + 1U;
 	}
-
-	bench_zero(vec->backer, vec->total_s);
 
 	// # APPEND WITH OR WITHOUT CAPACITY GROWTH #
 
@@ -43,11 +42,12 @@ static bool bench_append(const size_t count, const size_t capacity,
 	}
 
 	for (size_t i = 0U; i < count; i++) {
-		if (((const uint64_t *)vec->backer)[i] != values[i]) {
+		value = (const uint64_t *)vector_get(vec, i);
+		if (vec->err != VECTOR_ERR_OK || value == NULL || *value != values[i]) {
 			goto VECTOR_BENCH_APPEND_TEARDOWN;
 		}
 
-		*checksum += ((const uint64_t *)vec->backer)[i];
+		*checksum += *value;
 	}
 
 	ret = true;
@@ -103,6 +103,7 @@ static bool access_values(const bool set, const size_t count, const size_t capac
 		: (uint64_t *)calloc(count, sizeof(*output));
 
 	vector_t *const vec = vector_init(sizeof(*values), capacity);
+	static const uint64_t zero = 0U;
 	size_t index = 0U;
 	const uint64_t *value;
 
@@ -121,7 +122,7 @@ static bool access_values(const bool set, const size_t count, const size_t capac
 		index = (index * BENCH_INDEX_MULTIPLIER + BENCH_INDEX_INCREMENT) & (count - 1U);
 		indices[i] = index;
 
-		vector_push_back(vec, &values[i]);
+		vector_push_back(vec, set ? &zero : &values[i]);
 		if (vec->err != VECTOR_ERR_OK) {
 			goto VECTOR_BENCH_ACCESS_TEARDOWN;
 		}
@@ -130,8 +131,6 @@ static bool access_values(const bool set, const size_t count, const size_t capac
 	// # INDEXED WRITES OR READS WITH A CLEARED DESTINATION #
 
 	if (set) {
-		bench_zero(vec->backer, vec->total_s);
-
 		if (!bench_set(vec, indices, count, values, elapsed)) {
 			goto VECTOR_BENCH_ACCESS_TEARDOWN;
 		}
@@ -145,8 +144,12 @@ static bool access_values(const bool set, const size_t count, const size_t capac
 
 	for (size_t i = 0U; i < count; i++) {
 		value = set
-			? &((const uint64_t *)vec->backer)[indices[i]]
+			? (const uint64_t *)vector_get(vec, indices[i])
 			: &output[i];
+
+		if (set && (vec->err != VECTOR_ERR_OK || value == NULL)) {
+			goto VECTOR_BENCH_ACCESS_TEARDOWN;
+		}
 
 		if (*value != values[set
 			? i
