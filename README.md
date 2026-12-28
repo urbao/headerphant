@@ -244,9 +244,9 @@ Each percentage uses the other language's [median time per operation](perfo/READ
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `insert`         |       % |       - |       - |
-| `search`         |       % |       % |       - |
-| `remove`         |       % |       % |       - |
+| `insert`         |  -79.1% |       - |       - |
+| `search`         |   -3.4% |  -30.7% |       - |
+| `remove`         |  -69.9% |  -67.6% |       - |
 
 ### `arena.h`
 
