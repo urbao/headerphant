@@ -204,11 +204,11 @@ Each percentage uses the other language's [median time per operation](perfo/READ
 
 | Operation        |     C++ |      Go |  Python |
 | ---------------- | ------: | ------: | ------: |
-| `append`         |       % |       % |       - |
-| `append-growing` |       % |       % |       - |
-| `get`            |       % |       % |       % |
-| `set`            |       % |       % |       % |
-| `pop`            |       % |       % |       - |
+| `append`         |   +0.7% |   -0.1% |       - |
+| `append-growing` |  -12.9% |  -72.9% |       - |
+| `get`            |  +36.1% |   +1.4% |  -97.9% |
+| `set`            |   -6.8% |   -2.7% |  -92.7% |
+| `pop`            |  +61.7% |  +62.1% |       - |
 
 ### `hashmap.h`
 
